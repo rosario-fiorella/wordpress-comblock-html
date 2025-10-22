@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Comblock HTML UI\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-04-06 21:23+0000\n"
+"POT-Creation-Date: 2025-10-22 17:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Loco https://localise.biz/\n"
-"X-Loco-Version: 2.6.7; wp-6.5\n"
+"X-Loco-Version: 2.8.0; wp-6.8.3; php-8.3.26\n"
 "X-Domain: comblock-html"
 
 #. Name of the plugin
@@ -28,10 +28,14 @@ msgstr ""
 msgid "https://github.com/rosario-fiorella/wordpress-comblock-html/"
 msgstr ""
 
+#: includes/class-comblock-html-loader.php:82
+msgid "Invalid parameters provided for adding a hook."
+msgstr ""
+
 #. Author of the plugin
 msgid "Rosario Fiorella"
 msgstr ""
 
 #. Description of the plugin
-msgid "WordPress plugin that provides a service class to generate html"
+msgid "WordPress plugin that provides a service class to generate HTML."
 msgstr ""
