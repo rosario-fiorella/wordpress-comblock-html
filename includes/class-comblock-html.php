@@ -1,48 +1,68 @@
 <?php
 
 /**
+ * The core plugin class
+ * 
+ * This is the main class that coordinates all functionality of the plugin.
+ * It handles the registration of hooks and filters, loading dependencies,
+ * internationalization, and admin-specific hooks.
+ * 
  * @since 1.0.0
  * @package comblock-html
  * @subpackage comblock-html/includes
+ * @author Rosario Fiorella
  */
 class Comblock_Html
 {
     /**
+     * The loader that's responsible for maintaining and registering all hooks
+     *
      * @since 1.0.0
      * @access protected
-     * @var Comblock_Html_Loader $loader
+     * @var Comblock_Html_Loader Maintains and registers all hooks for the plugin
      */
-    protected $loader;
+    protected Comblock_Html_Loader $loader;
 
     /**
+     * The unique identifier of this plugin
+     *
      * @since 1.0.0
-     * @access protected
-     * @var string $comblock_html
+     * @var string The string used to uniquely identify this plugin
      */
-    protected $comblock_html;
+    public const string DOMAIN = 'comblock-html';
 
     /**
+     * The current version of the plugin
+     *
      * @since 1.0.0
-     * @access protected
-     * @var string $version
+     * @var string The current version of the plugin
      */
-    protected $version;
+    public const string VERSION = '1.0.0';
 
     /**
+     * Initialize the plugin core functionality
+     *
+     * Set the plugin name and the plugin version that can be used throughout the plugin.
+     * Load the dependencies, define the locale, and set the hooks for the admin area
+     * and the public-facing side of the site.
+     *
      * @since 1.0.0
      */
     public function __construct()
     {
-        $this->version = COMBLOCK_HTML_VERSION;
-        $this->comblock_html = COMBLOCK_HTML_DOMAIN;
-
         $this->load_dependencies();
         $this->set_locale();
-        $this->define_admin_hooks();
-        $this->define_public_hooks();
     }
 
     /**
+     * Load the required dependencies for this plugin
+     *
+     * Include the following files that make up the plugin:
+     * - Comblock_Html_Loader. Orchestrates the hooks of the plugin
+     * - Comblock_Html_i18n. Defines internationalization functionality
+     * - Various traits for HTML manipulation
+     * - DOM manipulation classes
+     *
      * @since 1.0.0
      * @access private
      */
@@ -52,9 +72,6 @@ class Comblock_Html
 
         require_once $plugin_dir_path . 'includes/class-comblock-html-loader.php';
         require_once $plugin_dir_path . 'includes/class-comblock-html-i18n.php';
-        require_once $plugin_dir_path . 'includes/class-comblock-html-activator.php';
-        require_once $plugin_dir_path . 'includes/class-comblock-html-deactivator.php';
-        require_once $plugin_dir_path . 'includes/class-comblock-html-enqueue.php';
         require_once $plugin_dir_path . 'includes/trait-comblock-html-attributes.php';
         require_once $plugin_dir_path . 'includes/trait-comblock-html-children.php';
         require_once $plugin_dir_path . 'includes/trait-comblock-html-content.php';
@@ -66,39 +83,24 @@ class Comblock_Html
     }
 
     /**
+     * Define the locale for this plugin for internationalization
+     *
+     * Uses the Comblock_Html_i18n class in order to set the domain and to register the hook
+     * with WordPress.
+     *
      * @since 1.0.0
      * @access private
      */
     private function set_locale(): void
     {
-        $component = new Comblock_Html_i18n();
+        $i18n = new Comblock_Html_i18n();
 
-        $this->loader->add_action('plugins_loaded', $component, 'load_plugin_textdomain');
+        $this->loader->add_action('plugins_loaded', $i18n, 'load_plugin_textdomain');
     }
 
     /**
-     * @since 1.0.0
-     * @access private
-     */
-    private function define_admin_hooks(): void
-    {
-        $this->loader->add_activation(COMBLOCK_HTML_PLUGIN_FILE, Comblock_Html_Activator::class, 'activate');
-        $this->loader->add_deactivation(COMBLOCK_HTML_PLUGIN_FILE, Comblock_Html_Deactivator::class, 'deactivate');
-    }
-
-    /**
-     * @since 1.0.0
-     * @access private
-     */
-    private function define_public_hooks(): void
-    {
-        $component = new Comblock_Html_Enqueue();
-
-        $this->loader->add_action('wp_enqueue_scripts', $component, 'enqueue_styles');
-        $this->loader->add_action('wp_enqueue_scripts', $component, 'enqueue_scripts');
-    }
-
-    /**
+     * Run the loader to execute all the hooks with WordPress
+     *
      * @since 1.0.0
      */
     public function run(): void
@@ -107,29 +109,13 @@ class Comblock_Html
     }
 
     /**
+     * The reference to the class that orchestrates the hooks with the plugin
+     *
      * @since 1.0.0
-     * @return string
-     */
-    public function get_comblock_html(): string
-    {
-        return $this->comblock_html;
-    }
-
-    /**
-     * @since 1.0.0
-     * @return Comblock_Html_Loader
+     * @return Comblock_Html_Loader Orchestrates the hooks of the plugin
      */
     public function get_loader(): Comblock_Html_Loader
     {
         return $this->loader;
-    }
-
-    /**
-     * @since 1.0.0
-     * @return string
-     */
-    public function get_version(): string
-    {
-        return $this->version;
     }
 }

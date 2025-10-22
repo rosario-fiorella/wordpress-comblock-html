@@ -1,6 +1,8 @@
 <?php
 
 /**
+ * Plugin bootstrap file for Comblock HTML UI.
+ *
  * @link              https://github.com/rosario-fiorella/wordpress-comblock-html/
  * @since             1.0.0
  * @package           wordpress-comblock-html
@@ -9,10 +11,10 @@
  * @wordpress-plugin
  * Plugin Name:       Comblock HTML UI
  * Plugin URI:        https://github.com/rosario-fiorella/wordpress-comblock-html/
- * Description:       WordPress plugin that provides a service class to generate html 
+ * Description:       WordPress plugin that provides a service class to generate HTML.
  * Version:           1.0.0
- * Requires at least: 6.0
- * Requires PHP:      7.4
+ * Requires at least: 6.8
+ * Requires PHP:      8.1
  * Author:            Rosario Fiorella
  * Author URI:        https://github.com/rosario-fiorella/
  * Text Domain:       comblock-html
@@ -26,18 +28,14 @@ if (!defined('WPINC')) {
     die;
 }
 
-if (defined('WP_CLI') && WP_CLI) {
-    return;
+try {
+    require_once plugin_dir_path(__FILE__) . 'includes/class-comblock-html.php';
+
+    $comblock_html = new Comblock_Html();
+    $comblock_html->run();
+} catch (Throwable $e) {
+    add_action('admin_notices', function () use ($e) {
+        $html = sprintf('<div class="notice notice-error is-dismissible"><p>%s</p></div>',  esc_html($e->getMessage()));
+        echo wp_kses_post($html);
+    });
 }
-
-/**
- * @see https://semver.org
- */
-define('COMBLOCK_HTML_VERSION', '1.0.0');
-define('COMBLOCK_HTML_DOMAIN', 'comblock-html');
-define('COMBLOCK_HTML_PLUGIN_FILE', __FILE__);
-
-require_once plugin_dir_path(__FILE__) . 'includes/class-comblock-html.php';
-
-$comblock_html = new Comblock_Html();
-$comblock_html->run();
