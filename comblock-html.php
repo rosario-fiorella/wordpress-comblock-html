@@ -24,18 +24,35 @@
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
  */
 
-if (!defined('WPINC')) {
-    die;
+/**
+ * Bootstrap file for the Comblock HTML plugin.
+ *
+ * @package    Comblock_Html
+ * @since      1.0.0
+ */
+
+declare(strict_types=1);
+
+// If this file is called directly, abort.
+if ( ! defined( 'WPINC' ) ) {
+	die;
 }
 
 try {
-    require_once plugin_dir_path(__FILE__) . 'includes/class-comblock-html.php';
+	require_once plugin_dir_path( __FILE__ ) . 'includes/class-comblock-html.php';
 
-    $comblock_html = new Comblock_Html();
-    $comblock_html->run();
-} catch (Throwable $e) {
-    add_action('admin_notices', function () use ($e) {
-        $html = sprintf('<div class="notice notice-error is-dismissible"><p>%s</p></div>',  esc_html($e->getMessage()));
-        echo wp_kses_post($html);
-    });
+	$comblock_html = new Comblock_Html();
+	$comblock_html->run();
+} catch ( Throwable $e ) {
+	add_action(
+		'admin_notices',
+		static function () use ( $e ): void {
+			$html = sprintf(
+				'<div class="notice notice-error is-dismissible"><p>%s</p></div>',
+				esc_html( $e->getMessage() )
+			);
+			echo wp_kses_post( $html );
+		}
+	);
 }
+
