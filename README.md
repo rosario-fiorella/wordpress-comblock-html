@@ -1,18 +1,44 @@
-# wordpress-comblock-html
+# comblock/wp-html
 
-Comblock HTML is a WordPress plugin that provides functionality to write safe and controlled HTML code, increasing developer productivity. Escaping is performed internally by leveraging WordPress core escaping functions and PHP's `DOMDocument` class to validate HTML markup during compilation.
+Comblock WP HTML is a Composer library for WordPress themes and plugins that provides a fluent, safe, and controlled API to write HTML markup, increasing developer productivity. Escaping is performed internally by leveraging WordPress core escaping functions and PHP's `DOMDocument` class to validate HTML markup during compilation.
 
-Use the HTML builder to create page templates in your theme or implement admin pages in your plugins.
+Use this HTML builder to create page templates in your theme or implement admin pages in your plugins.
 
 ## Table of Contents
 
+- [Requirements](#requirements)
+- [Installation](#installation)
 - [Usage Examples](#usage-examples)
-  - [Basic Syntax](#basic-syntax)
-  - [Short Helper Syntax](#short-helper-syntax)
+- [Basic Syntax](#basic-syntax)
+- [Short Helper Syntax](#short-helper-syntax)
 - [Available Attributes](#available-attributes)
 - [Tag List](#tag-list)
-  - [Helper Function Signatures](#helper-function-signatures)
-  - [Namespace Imports](#namespace-imports)
+- [Helper Function Signatures](#helper-function-signatures)
+- [Namespace Imports](#namespace-imports)
+
+## Requirements
+
+- PHP 8.4 or higher
+- `ext-dom` enabled
+- WordPress 6.7 or higher
+
+## Installation
+
+Install the package via Composer inside your WordPress theme or plugin:
+
+```bash
+composer require comblock/wp-html
+```
+
+Ensure Composer's autoloader is required in your theme or plugin bootstrap file:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/vendor/autoload.php';
+```
 
 ## Usage Examples
 
@@ -23,11 +49,11 @@ Use the HTML builder to create page templates in your theme or implement admin p
 
 declare(strict_types=1);
 
-// Declare the functions to be used.
-use function Comblock_Html_Helper\tag;
+use Comblock\Html\Document;
+use function Comblock\Html\Helper\tag;
 
 // Instantiate the document.
-$document = new Comblock_Html_Document();
+$document = new Document();
 
 // Add a tag to the document.
 $document->add(
@@ -37,7 +63,7 @@ $document->add(
 // Add a tag with text content.
 $document->add(
 	tag( 'div' )
-		->text( 'hello world!' )
+		->text( 'Hello world!' )
 );
 
 // Add a tag with attributes.
@@ -52,9 +78,9 @@ $document->add(
 // Add nested tags to the document.
 $document->add(
 	tag( 'ul' )
-		->append( tag( 'li' )->text( 'element 1' ) )
-		->append( tag( 'li' )->text( 'element 2' ) )
-		->append( tag( 'li' )->text( 'element 3' ) )
+		->append( tag( 'li' )->text( 'Element 1' ) )
+		->append( tag( 'li' )->text( 'Element 2' ) )
+		->append( tag( 'li' )->text( 'Element 3' ) )
 );
 
 // Output the rendered document.
@@ -64,7 +90,7 @@ echo $document->view();
 #### Output (Minified HTML)
 
 ```html
-<div></div><div>hello world!</div><div id="my-id" class="my-class" style="margin-left:0px;margin-top:20px;" onclick="myFunction()"></div><ul><li>element 1</li><li>element 2</li><li>element 3</li></ul>
+<div></div><div>Hello world!</div><div id="my-id" class="my-class" style="margin-left:0px;margin-top:20px;" onclick="myFunction()"></div><ul><li>Element 1</li><li>Element 2</li><li>Element 3</li></ul>
 ```
 
 ### Short Helper Syntax
@@ -76,15 +102,16 @@ Safer and faster syntax using dedicated tag helper functions:
 
 declare(strict_types=1);
 
-// Declare the functions to be used (alphabetical order).
-use function Comblock_Html_Helper\a;
-use function Comblock_Html_Helper\(\div;\)
-use function Comblock_Html_Helper\img;
-use function Comblock_Html_Helper\li;
-use function Comblock_Html_Helper\ul;
+// Declare the classes and functions to be used (alphabetical order).
+use Comblock\Html\Document;
+use function Comblock\Html\Helper\a;
+use function Comblock\(\Html\Helper\div;\)
+use function Comblock\Html\Helper\img;
+use function Comblock\Html\Helper\li;
+use function Comblock\Html\Helper\ul;
 
 // Build the HTML document (each root node represents a component).
-$document = new Comblock_Html_Document();
+$document = new Document();
 
 // Add a navigation list.
 $document->add(
@@ -118,14 +145,16 @@ echo $document->view();
 
 ## Available Attributes
 
-All fluent attribute helper methods provided by `Comblock_Html_Attribute`:
+All fluent attribute helper methods provided by `Comblock\Html\Traits\AttributeTrait`:
 
 ```php
 <?php
 
 declare(strict_types=1);
 
-trait Comblock_Html_Attribute {
+namespace Comblock\Html\Traits;
+
+trait AttributeTrait {
 	public function action( string $action ): self {}
 	public function alt( string $alt ): self {}
 	public function attr( string $name, string value, bool escape = true ): self {}
@@ -153,7 +182,7 @@ trait Comblock_Html_Attribute {
 
 ## Tag List
 
-List of built-in helper functions implemented to improve productivity. If you need a tag not included in this list, use `Comblock_Html_Helper\tag()` to generate any custom `HTML` element.
+List of built-in helper functions implemented to improve productivity. If you need a tag not included in this list, use `Comblock\Html\Helper\tag()` to generate any custom `HTML` element.
 
 ### Helper Function Signatures
 
@@ -162,65 +191,65 @@ List of built-in helper functions implemented to improve productivity. If you ne
 
 declare(strict_types=1);
 
-namespace Comblock_Html_Helper;
+namespace Comblock\Html\Helper;
 
-use Comblock_Html_Dom;
+use Comblock\Html\Dom;
 
-function tag( string $tag ): Comblock_Html_Dom {}
-function a( string $href, string label, string target = '_self' ): Comblock_Html_Dom {}
-function div(): Comblock_Html_Dom {}
-function p( string $text = '' ): Comblock_Html_Dom {}
-function img( string src, string alt = '' ): Comblock_Html_Dom {}
-function figcaption(): Comblock_Html_Dom {}
-function figure(): Comblock_Html_Dom {}
-function ul(): Comblock_Html_Dom {}
-function ol(): Comblock_Html_Dom {}
-function li(): Comblock_Html_Dom {}
-function form( string action, string method = 'post' ): Comblock_Html_Dom {}
-function fieldset(): Comblock_Html_Dom {}
-function legend(): Comblock_Html_Dom {}
-function label( string $for_id ): Comblock_Html_Dom {}
-function input( string $name, string type, string value = '' ): Comblock_Html_Dom {}
-function checkbox( string name, string value = '' ): Comblock_Html_Dom {}
-function radio( string name, string value = '' ): Comblock_Html_Dom {}
-function password( string $name, string value = '', string placeholder = '' ): Comblock_Html_Dom {}
-function textarea( string $name, string placeholder, string content = '' ): Comblock_Html_Dom {}
-function select( string $name ): Comblock_Html_Dom {}
-function option( string value, string label ): Comblock_Html_Dom {}
-function reset( string $label ): Comblock_Html_Dom {}
-function submit( string $label ): Comblock_Html_Dom {}
+function tag( string $tag ): Dom {}
+function a( string $href, string label, string target = '_self' ): Dom {}
+function div(): Dom {}
+function p( string $text = '' ): Dom {}
+function img( string src, string alt = '' ): Dom {}
+function figcaption(): Dom {}
+function figure(): Dom {}
+function ul(): Dom {}
+function ol(): Dom {}
+function li(): Dom {}
+function form( string action, string method = 'post' ): Dom {}
+function fieldset(): Dom {}
+function legend(): Dom {}
+function label( string $for_id ): Dom {}
+function input( string $name, string type, string value = '' ): Dom {}
+function checkbox( string name, string value = '' ): Dom {}
+function radio( string name, string value = '' ): Dom {}
+function password( string $name, string value = '', string placeholder = '' ): Dom {}
+function textarea( string $name, string placeholder, string content = '' ): Dom {}
+function select( string $name ): Dom {}
+function option( string value, string label ): Dom {}
+function reset( string $label ): Dom {}
+function submit( string $label ): Dom {}
 ```
 
 ### Namespace Imports
 
-Remember to import the helper functions from the `Comblock_Html_Helper` namespace before using them:
+Remember to import the helper functions from the `Comblock\Html\Helper` namespace before using them:
 
 ```php
 <?php
 
 declare(strict_types=1);
 
-use function Comblock_Html_Helper\a;
-use function Comblock_Html_Helper\checkbox;
-use function Comblock_Html_Helper\(\div;\)
-use function Comblock_Html_Helper\fieldset;
-use function Comblock_Html_Helper\figcaption;
-use function Comblock_Html_Helper\figure;
-use function Comblock_Html_Helper\form;
-use function Comblock_Html_Helper\img;
-use function Comblock_Html_Helper\input;
-use function Comblock_Html_Helper\label;
-use function Comblock_Html_Helper\legend;
-use function Comblock_Html_Helper\li;
-use function Comblock_Html_Helper\ol;
-use function Comblock_Html_Helper\option;
-use function Comblock_Html_Helper\p;
-use function Comblock_Html_Helper\password;
-use function Comblock_Html_Helper\radio;
-use function Comblock_Html_Helper\reset;
-use function Comblock_Html_Helper\select;
-use function Comblock_Html_Helper\submit;
-use function Comblock_Html_Helper\tag;
-use function Comblock_Html_Helper\textarea;
-use function Comblock_Html_Helper\ul;
+use function Comblock\Html\Helper\a;
+use function Comblock\Html\Helper\checkbox;
+use function Comblock\(\Html\Helper\div;\)
+use function Comblock\Html\Helper\fieldset;
+use function Comblock\Html\Helper\figcaption;
+use function Comblock\Html\Helper\figure;
+use function Comblock\Html\Helper\form;
+use function Comblock\Html\Helper\img;
+use function Comblock\Html\Helper\input;
+use function Comblock\Html\Helper\label;
+use function Comblock\Html\Helper\legend;
+use function Comblock\Html\Helper\li;
+use function Comblock\Html\Helper\ol;
+use function Comblock\Html\Helper\option;
+use function Comblock\Html\Helper\p;
+use function Comblock\Html\Helper\password;
+use function Comblock\Html\Helper\radio;
+use function Comblock\Html\Helper\reset;
+use function Comblock\Html\Helper\select;
+use function Comblock\Html\Helper\submit;
+use function Comblock\Html\Helper\tag;
+use function Comblock\Html\Helper\textarea;
+use function Comblock\Html\Helper\ul;
 ```

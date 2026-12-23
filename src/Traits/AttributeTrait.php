@@ -6,22 +6,23 @@
  * with proper escaping and validation. It includes methods for common HTML
  * attributes and general attribute manipulation.
  *
- * @package    Comblock_Html
- * @subpackage Comblock_Html/Includes
- * @author     Rosario Fiorella
+ * @package    Comblock\Html
+ * @subpackage Comblock\Html\Traits
  * @since      1.0.0
  */
 
 declare(strict_types=1);
 
+namespace Comblock\Html\Traits;
+
 /**
- * Trait Comblock_Html_Attribute.
+ * Trait AttributeTrait.
  *
  * Provides fluent methods to manage and escape HTML element attributes.
  *
  * @since 1.0.0
  */
-trait Comblock_Html_Attribute {
+trait AttributeTrait {
 
 	/**
 	 * Array of HTML attributes.
@@ -39,11 +40,12 @@ trait Comblock_Html_Attribute {
 	 * @access public
 	 * @param  string $name   The attribute name.
 	 * @param  string $value  The attribute value.
-	 * @param  bool   $escape Whether to escape the value (default: true).
+	 * @param  bool   $escape Optional. Whether to escape the value. Default true.
 	 * @return self For method chaining.
 	 */
 	public function attr( string $name, string $value, bool $escape = true ): self {
 		$this->attributes[ esc_attr( $name ) ] = $escape ? esc_attr( $value ) : $value;
+
 		return $this;
 	}
 
@@ -54,13 +56,14 @@ trait Comblock_Html_Attribute {
 	 * @access public
 	 * @param  string $name   The attribute name.
 	 * @param  string $value  The value to concatenate.
-	 * @param  bool   $escape Whether to escape the value (default: true).
+	 * @param  bool   $escape Optional. Whether to escape the value. Default true.
 	 * @return self For method chaining.
 	 */
 	public function concat( string $name, string $value, bool $escape = true ): self {
 		$name = esc_attr( $name );
 
 		$this->attributes[ $name ] = ( $this->attributes[ $name ] ?? '' ) . ( $escape ? esc_attr( $value ) : $value );
+
 		return $this;
 	}
 
@@ -109,6 +112,7 @@ trait Comblock_Html_Attribute {
 	 */
 	public function remove_attribute( string $name ): self {
 		unset( $this->attributes[ esc_attr( $name ) ] );
+
 		return $this;
 	}
 
@@ -121,6 +125,7 @@ trait Comblock_Html_Attribute {
 	 */
 	public function clear_attributes(): self {
 		$this->attributes = [];
+
 		return $this;
 	}
 

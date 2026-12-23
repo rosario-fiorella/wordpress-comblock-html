@@ -5,31 +5,32 @@
  * This trait provides methods for handling child elements in an HTML structure,
  * allowing for the creation of complex nested HTML elements.
  *
- * @package    Comblock_Html
- * @subpackage Comblock_Html/Includes
- * @author     Rosario Fiorella
+ * @package    Comblock\Html
+ * @subpackage Comblock\Html\Traits
  * @since      1.0.0
  */
 
 declare(strict_types=1);
 
+namespace Comblock\Html\Traits;
+
 /**
- * Trait Comblock_Html_Children.
+ * Trait ChildrenTrait.
  *
  * Manages nested child elements for an HTML node.
  *
  * @since 1.0.0
  */
-trait Comblock_Html_Children {
+trait ChildrenTrait {
 
 	/**
 	 * Array of child nodes.
 	 *
 	 * @since  1.0.0
-	 * @access protected
+	 * @access public
 	 * @var    self[] $children Array of child elements.
 	 */
-	protected array $children = [];
+	public private(set) array $children = [];
 
 	/**
 	 * Append a child node to the end of the children list.
@@ -41,6 +42,7 @@ trait Comblock_Html_Children {
 	 */
 	public function append( self $node ): self {
 		$this->children[] = $node;
+
 		return $this;
 	}
 
@@ -89,5 +91,3 @@ trait Comblock_Html_Children {
 		return count( $this->children );
 	}
 }
-
-

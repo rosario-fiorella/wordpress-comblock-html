@@ -1,23 +1,27 @@
 <?php
 /**
- * Manages the construction of the HTML document using Comblock_Html_Dom objects.
+ * Manages the construction of the HTML document using Dom objects.
  *
- * @package    Comblock_Html
- * @subpackage Comblock_Html/Includes
- * @author     Rosario Fiorella
- * @since      1.0.0
+ * @package Comblock\Html
+ * @since   1.0.0
  */
 
 declare(strict_types=1);
 
+namespace Comblock\Html;
+
+use ArrayObject;
+use DOMDocument;
+use DOMElement;
+
 /**
- * Class Comblock_Html_Document.
+ * Class Document.
  *
- * Builds and renders a complete DOMDocument from Comblock_Html_Dom node trees.
+ * Builds and renders a complete DOMDocument from Dom node trees.
  *
  * @since 1.0.0
  */
-class Comblock_Html_Document {
+class Document {
 
 	/**
 	 * The DOMDocument representing the entire HTML document.
@@ -26,14 +30,14 @@ class Comblock_Html_Document {
 	 * @access public
 	 * @var    DOMDocument $dom
 	 */
-	public DOMDocument $dom;
+	public private(set) DOMDocument $dom;
 
 	/**
-	 * Collection of Comblock_Html_Dom nodes to be inserted into the document.
+	 * Collection of Dom nodes to be inserted into the document.
 	 *
 	 * @since  1.0.0
 	 * @access protected
-	 * @var    ArrayObject<int, Comblock_Html_Dom> $schema
+	 * @var    ArrayObject<int, Dom> $schema
 	 */
 	protected ArrayObject $schema;
 
@@ -49,14 +53,14 @@ class Comblock_Html_Document {
 	}
 
 	/**
-	 * Add a Comblock_Html_Dom node to the collection.
+	 * Add a Dom node to the collection.
 	 *
 	 * @since  1.0.0
 	 * @access public
-	 * @param  Comblock_Html_Dom $node The node to add to the schema.
+	 * @param  Dom $node The node to add to the schema.
 	 * @return void
 	 */
-	public function add( Comblock_Html_Dom $node ): void {
+	public function add( Dom $node ): void {
 		$this->schema->append( $node );
 	}
 
@@ -76,12 +80,12 @@ class Comblock_Html_Document {
 	}
 
 	/**
-	 * Recursively build DOM nodes from the Comblock_Html_Dom node structure.
+	 * Recursively build DOM nodes from the Dom node structure.
 	 *
 	 * @since  1.0.0
 	 * @access protected
-	 * @param  Comblock_Html_Dom[] $scheme Optional. Array of nodes to process. Default empty array.
-	 * @param  DOMElement|null     $parent Optional. The parent DOM node where children will be appended. If null, appends to the root. Default null.
+	 * @param  Dom[]           $scheme Optional. Array of nodes to process. Default empty array.
+	 * @param  DOMElement|null $parent Optional. The parent DOM node where children will be appended. If null, appends to the root. Default null.
 	 * @return void
 	 */
 	protected function process( array $scheme = [], ?DOMElement $parent = null ): void {

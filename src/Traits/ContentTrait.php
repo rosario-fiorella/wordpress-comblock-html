@@ -2,31 +2,32 @@
 /**
  * Trait for handling HTML content in a secure way.
  *
- * @package    Comblock_Html
- * @subpackage Comblock_Html/Includes
- * @author     Rosario Fiorella
+ * @package    Comblock\Html
+ * @subpackage Comblock\Html\Traits
  * @since      1.0.0
  */
 
 declare(strict_types=1);
 
+namespace Comblock\Html\Traits;
+
 /**
- * Trait Comblock_Html_Content.
+ * Trait ContentTrait.
  *
- * Provides fluent methods to sanitize and escape different types of HTML content.
+ * Provides fluent methods to escape and sanitize different types of HTML content.
  *
  * @since 1.0.0
  */
-trait Comblock_Html_Content {
+trait ContentTrait {
 
 	/**
-	 * Holds the content value.
+	 * Holds the escaped content value.
 	 *
 	 * @since  1.0.0
-	 * @access protected
+	 * @access public
 	 * @var    string
 	 */
-	protected string $value = '';
+	public private(set) string $value = '';
 
 	/**
 	 * Set escaped text content.
@@ -34,10 +35,11 @@ trait Comblock_Html_Content {
 	 * @since  1.0.0
 	 * @access public
 	 * @param  string $text The text to be escaped and set.
-	 * @return self
+	 * @return self For method chaining.
 	 */
 	public function text( string $text ): self {
 		$this->value = esc_html( $text );
+
 		return $this;
 	}
 
@@ -47,36 +49,39 @@ trait Comblock_Html_Content {
 	 * @since  1.0.0
 	 * @access public
 	 * @param  string $textarea The textarea content to be escaped and set.
-	 * @return self
+	 * @return self For method chaining.
 	 */
 	public function textarea( string $textarea ): self {
 		$this->value = esc_textarea( $textarea );
+
 		return $this;
 	}
 
 	/**
-	 * Set sanitized HTML content.
+	 * Set sanitized HTML content using WordPress allowed post tags.
 	 *
 	 * @since  1.0.0
 	 * @access public
 	 * @param  string $html The HTML content to be sanitized and set.
-	 * @return self
+	 * @return self For method chaining.
 	 */
 	public function html( string $html ): self {
 		$this->value = wp_kses_post( $html );
+
 		return $this;
 	}
 
 	/**
-	 * Set escaped URL content.
+	 * Set sanitized and escaped URL content.
 	 *
 	 * @since  1.0.0
 	 * @access public
-	 * @param  string $url The URL to be escaped and set.
-	 * @return self
+	 * @param  string $url The URL to be sanitized, escaped, and set.
+	 * @return self For method chaining.
 	 */
 	public function url( string $url ): self {
 		$this->value = esc_url( $url );
+
 		return $this;
 	}
 
@@ -96,11 +101,11 @@ trait Comblock_Html_Content {
 	 *
 	 * @since  1.0.0
 	 * @access public
-	 * @return self
+	 * @return self For method chaining.
 	 */
 	public function clear(): self {
 		$this->value = '';
+
 		return $this;
 	}
 }
-

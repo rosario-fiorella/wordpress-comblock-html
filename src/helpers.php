@@ -1,18 +1,16 @@
 <?php
 /**
- * Helper functions to easily create Comblock_Html_Dom elements for common HTML tags.
+ * Helper functions to easily create Dom elements for common HTML tags.
  *
- * @package    Comblock_Html
- * @subpackage Comblock_Html/Includes
- * @author     Rosario Fiorella
- * @since      1.0.0
+ * @package Comblock\Html
+ * @since   1.0.0
  */
 
 declare(strict_types=1);
 
-namespace Comblock_Html_Helper;
+namespace Comblock\Html\Helper;
 
-use Comblock_Html_Dom;
+use Comblock\Html\Dom;
 
 /**
  * Create a generic DOM element with the specified tag.
@@ -20,10 +18,10 @@ use Comblock_Html_Dom;
  * @since  1.0.0
  * @access public
  * @param  string $tag The HTML tag name.
- * @return Comblock_Html_Dom The created DOM element.
+ * @return Dom The created DOM element.
  */
-function tag( string $tag ): Comblock_Html_Dom {
-	return new Comblock_Html_Dom( $tag );
+function tag( string $tag ): Dom {
+	return new Dom( $tag );
 }
 
 /**
@@ -34,9 +32,9 @@ function tag( string $tag ): Comblock_Html_Dom {
  * @param  string $href   The URL the link points to.
  * @param  string $label  The link text.
  * @param  string $target Optional. The link target (_self, _blank, etc.). Default '_self'.
- * @return Comblock_Html_Dom The created anchor element.
+ * @return Dom The created anchor element.
  */
-function a( string $href, string $label, string $target = '_self' ): Comblock_Html_Dom {
+function a( string $href, string $label, string $target = '_self' ): Dom {
 	return tag( 'a' )->href( $href )->target( $target )->text( $label );
 }
 
@@ -45,9 +43,9 @@ function a( string $href, string $label, string $target = '_self' ): Comblock_Ht
  *
  * @since  1.0.0
  * @access public
- * @return Comblock_Html_Dom The created div element.
+ * @return Dom The created div element.
  */
-function div(): Comblock_Html_Dom {
+function div(): Dom {
 	return tag( 'div' );
 }
 
@@ -57,9 +55,9 @@ function div(): Comblock_Html_Dom {
  * @since  1.0.0
  * @access public
  * @param  string $text Optional. The paragraph text content. Default empty string.
- * @return Comblock_Html_Dom The created paragraph element.
+ * @return Dom The created paragraph element.
  */
-function p( string $text = '' ): Comblock_Html_Dom {
+function p( string $text = '' ): Dom {
 	return tag( 'p' )->text( $text );
 }
 
@@ -70,9 +68,9 @@ function p( string $text = '' ): Comblock_Html_Dom {
  * @access public
  * @param  string $src The image source URL.
  * @param  string $alt Optional. The alternative text for the image. Default empty string.
- * @return Comblock_Html_Dom The created img element.
+ * @return Dom The created img element.
  */
-function img( string $src, string $alt = '' ): Comblock_Html_Dom {
+function img( string $src, string $alt = '' ): Dom {
 	return tag( 'img' )->src( $src )->alt( $alt );
 }
 
@@ -81,9 +79,9 @@ function img( string $src, string $alt = '' ): Comblock_Html_Dom {
  *
  * @since  1.0.0
  * @access public
- * @return Comblock_Html_Dom The created figcaption element.
+ * @return Dom The created figcaption element.
  */
-function figcaption(): Comblock_Html_Dom {
+function figcaption(): Dom {
 	return tag( 'figcaption' );
 }
 
@@ -92,9 +90,9 @@ function figcaption(): Comblock_Html_Dom {
  *
  * @since  1.0.0
  * @access public
- * @return Comblock_Html_Dom The created figure element.
+ * @return Dom The created figure element.
  */
-function figure(): Comblock_Html_Dom {
+function figure(): Dom {
 	return tag( 'figure' );
 }
 
@@ -103,9 +101,9 @@ function figure(): Comblock_Html_Dom {
  *
  * @since  1.0.0
  * @access public
- * @return Comblock_Html_Dom The created ul element.
+ * @return Dom The created ul element.
  */
-function ul(): Comblock_Html_Dom {
+function ul(): Dom {
 	return tag( 'ul' );
 }
 
@@ -114,9 +112,9 @@ function ul(): Comblock_Html_Dom {
  *
  * @since  1.0.0
  * @access public
- * @return Comblock_Html_Dom The created ol element.
+ * @return Dom The created ol element.
  */
-function ol(): Comblock_Html_Dom {
+function ol(): Dom {
 	return tag( 'ol' );
 }
 
@@ -125,9 +123,9 @@ function ol(): Comblock_Html_Dom {
  *
  * @since  1.0.0
  * @access public
- * @return Comblock_Html_Dom The created li element.
+ * @return Dom The created li element.
  */
-function li(): Comblock_Html_Dom {
+function li(): Dom {
 	return tag( 'li' );
 }
 
@@ -138,9 +136,9 @@ function li(): Comblock_Html_Dom {
  * @access public
  * @param  string $action The form submission URL.
  * @param  string $method Optional. The HTTP method used when submitting the form. Default 'post'.
- * @return Comblock_Html_Dom The created form element.
+ * @return Dom The created form element.
  */
-function form( string $action, string $method = 'post' ): Comblock_Html_Dom {
+function form( string $action, string $method = 'post' ): Dom {
 	return tag( 'form' )->action( $action )->attr( 'method', $method );
 }
 
@@ -149,9 +147,9 @@ function form( string $action, string $method = 'post' ): Comblock_Html_Dom {
  *
  * @since  1.0.0
  * @access public
- * @return Comblock_Html_Dom The created fieldset element.
+ * @return Dom The created fieldset element.
  */
-function fieldset(): Comblock_Html_Dom {
+function fieldset(): Dom {
 	return tag( 'fieldset' );
 }
 
@@ -160,9 +158,9 @@ function fieldset(): Comblock_Html_Dom {
  *
  * @since  1.0.0
  * @access public
- * @return Comblock_Html_Dom The created legend element.
+ * @return Dom The created legend element.
  */
-function legend(): Comblock_Html_Dom {
+function legend(): Dom {
 	return tag( 'legend' );
 }
 
@@ -172,9 +170,9 @@ function legend(): Comblock_Html_Dom {
  * @since  1.0.0
  * @access public
  * @param  string $for_id The ID of the form element this label is associated with.
- * @return Comblock_Html_Dom The created label element.
+ * @return Dom The created label element.
  */
-function label( string $for_id ): Comblock_Html_Dom {
+function label( string $for_id ): Dom {
 	return tag( 'label' )->for( $for_id );
 }
 
@@ -186,9 +184,9 @@ function label( string $for_id ): Comblock_Html_Dom {
  * @param  string $name  The input name attribute.
  * @param  string $type  The input type attribute (text, checkbox, etc.).
  * @param  string $value Optional. The input value attribute. Default empty string.
- * @return Comblock_Html_Dom The created input element.
+ * @return Dom The created input element.
  */
-function input( string $name, string $type, string $value = '' ): Comblock_Html_Dom {
+function input( string $name, string $type, string $value = '' ): Dom {
 	return tag( 'input' )->type( $type )->name( $name )->value( $value );
 }
 
@@ -199,9 +197,9 @@ function input( string $name, string $type, string $value = '' ): Comblock_Html_
  * @access public
  * @param  string $name  The input name attribute.
  * @param  string $value Optional. The checkbox value attribute. Default empty string.
- * @return Comblock_Html_Dom The created checkbox input element.
+ * @return Dom The created checkbox input element.
  */
-function checkbox( string $name, string $value = '' ): Comblock_Html_Dom {
+function checkbox( string $name, string $value = '' ): Dom {
 	return input( $name, 'checkbox', $value );
 }
 
@@ -212,9 +210,9 @@ function checkbox( string $name, string $value = '' ): Comblock_Html_Dom {
  * @access public
  * @param  string $name  The input name attribute.
  * @param  string $value Optional. The radio button value attribute. Default empty string.
- * @return Comblock_Html_Dom The created radio input element.
+ * @return Dom The created radio input element.
  */
-function radio( string $name, string $value = '' ): Comblock_Html_Dom {
+function radio( string $name, string $value = '' ): Dom {
 	return input( $name, 'radio', $value );
 }
 
@@ -226,9 +224,9 @@ function radio( string $name, string $value = '' ): Comblock_Html_Dom {
  * @param  string $name        The input name attribute.
  * @param  string $value       Optional. The input value attribute. Default empty string.
  * @param  string $placeholder Optional. Placeholder text for the input. Default empty string.
- * @return Comblock_Html_Dom The created password input element.
+ * @return Dom The created password input element.
  */
-function password( string $name, string $value = '', string $placeholder = '' ): Comblock_Html_Dom {
+function password( string $name, string $value = '', string $placeholder = '' ): Dom {
 	return input( $name, 'password', $value )->placeholder( $placeholder );
 }
 
@@ -240,9 +238,9 @@ function password( string $name, string $value = '', string $placeholder = '' ):
  * @param  string $name        The textarea name attribute.
  * @param  string $placeholder The placeholder text.
  * @param  string $content     Optional. The text content inside the textarea. Default empty string.
- * @return Comblock_Html_Dom The created textarea element.
+ * @return Dom The created textarea element.
  */
-function textarea( string $name, string $placeholder, string $content = '' ): Comblock_Html_Dom {
+function textarea( string $name, string $placeholder, string $content = '' ): Dom {
 	return tag( 'textarea' )->name( $name )->textarea( $content )->placeholder( $placeholder );
 }
 
@@ -252,9 +250,9 @@ function textarea( string $name, string $placeholder, string $content = '' ): Co
  * @since  1.0.0
  * @access public
  * @param  string $name The select element name attribute.
- * @return Comblock_Html_Dom The created select element.
+ * @return Dom The created select element.
  */
-function select( string $name ): Comblock_Html_Dom {
+function select( string $name ): Dom {
 	return tag( 'select' )->name( $name );
 }
 
@@ -265,9 +263,9 @@ function select( string $name ): Comblock_Html_Dom {
  * @access public
  * @param  string $value The option value attribute.
  * @param  string $label The displayed text for the option.
- * @return Comblock_Html_Dom The created option element.
+ * @return Dom The created option element.
  */
-function option( string $value, string $label ): Comblock_Html_Dom {
+function option( string $value, string $label ): Dom {
 	return tag( 'option' )->value( $value )->text( $label );
 }
 
@@ -277,9 +275,9 @@ function option( string $value, string $label ): Comblock_Html_Dom {
  * @since  1.0.0
  * @access public
  * @param  string $label The button text.
- * @return Comblock_Html_Dom The created button element with type reset.
+ * @return Dom The created button element with type reset.
  */
-function reset( string $label ): Comblock_Html_Dom {
+function reset( string $label ): Dom {
 	return tag( 'button' )->type( 'reset' )->text( $label );
 }
 
@@ -289,9 +287,8 @@ function reset( string $label ): Comblock_Html_Dom {
  * @since  1.0.0
  * @access public
  * @param  string $label The button text.
- * @return Comblock_Html_Dom The created button element with type submit.
+ * @return Dom The created button element with type submit.
  */
-function submit( string $label ): Comblock_Html_Dom {
+function submit( string $label ): Dom {
 	return tag( 'button' )->type( 'submit' )->text( $label );
 }
-

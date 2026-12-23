@@ -1,0 +1,49 @@
+{
+	"name": "comblock/wp-html",
+	"description": "A fluent, safe, and controlled HTML builder library for WordPress themes and plugins, powered by WordPress core escaping functions and DOMDocument.",
+	"type": "library",
+	"license": "GPL-2.0-or-later",
+	"keywords": [
+		"wordpress",
+		"wp",
+		"html",
+		"dom",
+		"builder",
+		"escape",
+		"markup"
+	],
+	"authors": [
+		{
+			"name": "Comblock"
+		}
+	],
+	"require": {
+		"php": "^8.4",
+		"ext-dom": "*"
+	},
+	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"wp-coding-standards/wpcs": "^3.1"
+	},
+	"autoload": {
+		"psr-4": {
+			"Comblock\\Html\\": "src/"
+		},
+		"files": [
+			"src/helpers.php"
+		]
+	},
+	"scripts": {
+		"phpcs": "phpcs",
+		"phpcbf": "phpcbf"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"sort-packages": true
+	},
+	"minimum-stability": "stable",
+	"prefer-stable": true
+}
