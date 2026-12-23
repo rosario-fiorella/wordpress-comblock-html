@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<ruleset name="Comblock WP HTML Coding Standards">
+	<description>WordPress Coding Standards for the Comblock WP HTML library.</description>
+
+	<!-- What to scan -->
+	<file>.</file>
+	<exclude-pattern>/vendor/</exclude-pattern>
+	<exclude-pattern>/node_modules/</exclude-pattern>
+
+	<!-- How to scan -->
+	<arg value="sp"/>
+	<arg name="basepath" value="./"/>
+	<arg name="colors"/>
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+
+	<!-- Rules: Check PHP version compatibility -->
+	<config name="testVersion" value="8.4-"/>
+
+	<!-- Include PHPCompatibilityWP but exclude syntax checks broken by PHP 8.4 asymmetric visibility -->
+	<rule ref="PHPCompatibilityWP">
+		<exclude name="PHPCompatibility.Syntax.RemovedCurlyBraceArrayAccess"/>
+	</rule>
+
+	<!-- Rules: WordPress Coding Standards -->
+	<config name="minimum_wp_version" value="6.7"/>
+	<rule ref="WordPress"/>
+
+	<!-- Exclude strict file naming to allow clean PSR-4 uppercase autoloading -->
+	<rule ref="WordPress.Files.FileName">
+		<properties>
+			<property name="strict_class_file_names" value="false"/>
+		</properties>
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+	</rule>
+
+	<!-- Include standard suites but exclude structural sniffs confused by PHP 8.4 asymmetric visibility -->
+	<rule ref="WordPress-Core"/>
+	<rule ref="WordPress-Docs"/>
+	<rule ref="WordPress-Extra">
+		<exclude name="PSR2.Classes.PropertyDeclaration.Multiple"/>
+		<exclude name="PSR2.Classes.PropertyDeclaration.ScopeMissing"/>
+		<exclude name="Squiz.Commenting.VariableComment.Missing"/>
+		<exclude name="Generic.WhiteSpace.ScopeIndent.IncorrectExact"/>
+	</rule>
+
+	<!-- Rules: Namespace Prefix Matching -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="Comblock\Html"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.WhiteSpace.ControlStructureSpacing">
+		<properties>
+			<property name="blank_line_check" value="true"/>
+		</properties>
+	</rule>
+</ruleset>
