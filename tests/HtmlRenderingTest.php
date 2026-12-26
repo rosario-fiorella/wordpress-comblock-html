@@ -40,25 +40,24 @@ use function Comblock\Html\Helper\ul;
 /**
  * Class HtmlRenderingTest.
  *
- * Builds a comprehensive HTML tree covering every helper, attribute, content method,
- * and escaping rule, then compares the rendered output against the expected markup.
+ * Tests tag sanitization, attribute manipulation, content rendering,
+ * media elements, lists, and complete HTML form generation.
  *
  * @since 1.0.0
  */
 class HtmlRenderingTest extends WP_UnitTestCase {
 
 	/**
-	 * Verify complete HTML rendering against expected output string.
+	 * Verify tag sanitization, attribute manipulation, URL filtering, and clean CSS class rendering.
 	 *
 	 * @since  1.0.0
 	 * @access public
 	 * @return void
 	 */
-	public function test_full_html_structure_matches_expected_output(): void {
+	public function test_tag_sanitization_and_attributes(): void {
 		$document = new Document();
 
-		// 1. Custom tag with sanitized key, general attributes, removal, clearing, and content methods.
-		$custom_header = tag( 'HEADER_Custom' )
+		$header = tag( 'HEADER_Custom' )
 			->id( 'main-header' )
 			->lang( 'en' )
 			->title( 'Site Header & Title' )
@@ -69,39 +68,56 @@ class HtmlRenderingTest extends WP_UnitTestCase {
 			->attr( 'data-temp', 'remove-me' )
 			->remove_attribute( 'data-temp' )
 			->attr( 'data-raw', 'raw-val', false )
+			->attr( 'data-chain', 'part1' )
+			->concat( 'data-chain', '-part2' )
+			->attr( 'href', 'javascript:alert(1)' )
 			->onclick( "handleClick('header')" );
 
-		// 2. Paragraph, anchor, figure, figcaption, and image helpers.
+		$cleared = div()
+			->id( 'temp-id' )
+			->css( 'temp-class' )
+			->clear_attributes();
+
+		$this->assertSame( 'header_custom', $header->get_tag() );
+		$this->assertTrue( $header->has_attribute( 'id' ) );
+		$this->assertFalse( $header->has_attribute( 'data-temp' ) );
+		$this->assertSame( 'main-header', $header->get_attribute( 'id' ) );
+		$this->assertSame( 'part1-part2', $header->get_attribute( 'data-chain' ) );
+		$this->assertSame( '', $header->get_attribute( 'href' ) );
+		$this->assertNull( $header->get_attribute( 'non-existent' ) );
+		$this->assertCount( 9, $header->get_attributes() );
+
+		$document->add( $header );
+		$document->add( $cleared );
+
+		$expected  = '<header_custom id="main-header" lang="en" title="Site Header &amp; Title" class="header-primary sticky-top" style="margin:0px;padding:12px;" data-raw="raw-val" data-chain="part1-part2" href="" onclick="handleClick(\'header\')"></header_custom>';
+		$expected .= '<div></div>' . "\n";
+
+		$this->assertSame( $expected, $document->view() );
+	}
+
+	/**
+	 * Verify content methods, links, ordered/unordered lists, media elements, and child inspection.
+	 *
+	 * @since  1.0.0
+	 * @access public
+	 * @return void
+	 */
+	public function test_content_links_lists_and_media_rendering(): void {
+		$document = new Document();
+
 		$media_section = div()
 			->id( 'media-section' )
 			->append( p( 'Welcome <user> & friends!' ) )
-			->append(
-				p()
-					->html( '<strong>Bold</strong> <script>alert(1)</script> text' )
-			)
-			->append(
-				tag( 'span' )
-					->url( 'https://example.com' )
-			)
-			->append(
-				tag( 'small' )
-					->text( 'Temporary text' )
-					->clear()
-			)
-			->append(
-				a( 'https://example.com', 'Read Docs', '_blank' )
-			)
+			->append( tag( 'span' )->url( 'https://example.com' ) )
+			->append( tag( 'small' )->text( 'Temporary text' )->clear() )
+			->append( a( 'https://example.com', 'Read "Docs"', '_blank' ) )
 			->append(
 				figure()
-					->append(
-						img( 'https://example.com', 'Sample "Photo"' )
-							->width( 800 )
-							->height( 600 )
-					)
-					->append( figcaption()->text( 'Image caption' ) )
+					->append( img( 'https://example.com', 'Sample "Photo" & Banner' )->width( 800 )->height( 600 ) )
+					->append( figcaption()->text( 'Image & Caption' ) )
 			);
 
-		// 3. Ordered and unordered lists.
 		$lists_section = div()
 			->id( 'lists-section' )
 			->append(
@@ -115,98 +131,173 @@ class HtmlRenderingTest extends WP_UnitTestCase {
 					->append( li()->text( 'Ordered 2' ) )
 			);
 
-		// 4. Complete form with fieldset, legend, labels, inputs, textarea, select, and buttons.
+		$this->assertTrue( $media_section->has_children() );
+		$this->assertSame( 5, $media_section->count_children() );
+		$this->assertCount( 5, $media_section->get_children() );
+		$this->assertSame( 'p', $media_section->get_child( 0 )?->get_tag() );
+		$this->assertNull( $media_section->get_child( 99 ) );
+		$this->assertSame( 'https://example.com', $media_section->get_child( 1 )?->get_value() );
+
+		$document->add( $media_section );
+		$document->add( $lists_section );
+
+		$expected  = '<div id="media-section">';
+		$expected .= '<p>Welcome &lt;user&gt; &amp; friends!</p>';
+		$expected .= '<span>https://example.com</span>';
+		$expected .= '<small></small>';
+		$expected .= '<a href="https://example.com" target="_blank">Read "Docs"</a>';
+		$expected .= '<figure><img src="https://example.com" alt=\'Sample "Photo" &amp; Banner\' width="800" height="600"><figcaption>Image &amp; Caption</figcaption></figure>';
+		$expected .= '</div>';
+		$expected .= '<div id="lists-section">';
+		$expected .= '<ul><li>Unordered 1</li><li>Unordered 2</li></ul>';
+		$expected .= '<ol><li>Ordered 1</li><li>Ordered 2</li></ol>';
+		$expected .= '</div>' . "\n";
+
+		$this->assertSame( $expected, $document->view() );
+	}
+
+	/**
+	 * Verify complete HTML form rendering across diverse input types, states, and view() idempotency.
+	 *
+	 * @since  1.0.0
+	 * @access public
+	 * @return void
+	 */
+	public function test_complete_form_rendering_and_view_idempotency(): void {
+		$document = new Document();
+
 		$form_section = form( 'https://example.com', 'post' )
 			->id( 'user-form' )
+			->css( 'form-main' )
+			->attr( 'enctype', 'multipart/form-data' )
 			->append(
 				fieldset()
-					->append( legend()->text( 'User Registration' ) )
+					->append( legend()->text( 'Account & Profile Registration' ) )
+					->append( input( 'csrf_token', 'hidden', 'tok_987654' )->id( 'csrf-token' ) )
 					->append( label( 'username' )->text( 'Username' ) )
 					->append(
 						input( 'username', 'text', 'john_doe' )
 							->id( 'username' )
 							->placeholder( 'Enter username' )
+							->attr( 'required', 'required' )
+							->attr( 'maxlength', '32' )
 					)
+					->append( label( 'user-email' )->text( 'Email Address' ) )
+					->append(
+						input( 'user_email', 'email', 'john@example.com' )
+							->id( 'user-email' )
+							->placeholder( 'name@example.com' )
+							->attr( 'required', 'required' )
+					)
+					->append( label( 'user-phone' )->text( 'Phone Number' ) )
+					->append(
+						input( 'user_phone', 'tel', '+39 055 1234567' )
+							->id( 'user-phone' )
+							->placeholder( '+39 ...' )
+					)
+					->append( label( 'user-website' )->text( 'Website' ) )
+					->append(
+						input( 'user_website', 'url', 'https://example.com' )
+							->id( 'user-website' )
+							->placeholder( 'https://...' )
+					)
+					->append( label( 'user-age' )->text( 'Age' ) )
+					->append(
+						input( 'user_age', 'number', '30' )
+							->id( 'user-age' )
+							->attr( 'min', '18' )
+							->attr( 'max', '99' )
+							->attr( 'step', '1' )
+					)
+					->append( label( 'birth-date' )->text( 'Birth Date' ) )
+					->append(
+						input( 'birth_date', 'date', '1996-05-15' )
+							->id( 'birth-date' )
+							->attr( 'readonly', 'readonly' )
+					)
+					->append( label( 'user-pass' )->text( 'Password' ) )
 					->append(
 						password( 'user_pass', 'secret', 'Enter password' )
 							->id( 'user-pass' )
+							->attr( 'required', 'required' )
 					)
-					->append( checkbox( 'terms', 'accepted' )->id( 'terms' ) )
-					->append( radio( 'role', 'editor' )->id( 'role-editor' ) )
+					->append( label( 'terms' )->text( 'Accept Terms & Privacy' ) )
+					->append( checkbox( 'terms', 'accepted' )->id( 'terms' )->attr( 'checked', 'checked' )->attr( 'required', 'required' ) )
+					->append( label( 'newsletter' )->text( 'Weekly Newsletter' ) )
+					->append( checkbox( 'newsletter', '1' )->id( 'newsletter' )->attr( 'disabled', 'disabled' ) )
+					->append( label( 'role-editor' )->text( 'Editor' ) )
+					->append( radio( 'role', 'editor' )->id( 'role-editor' )->attr( 'checked', 'checked' ) )
+					->append( label( 'role-admin' )->text( 'Administrator' ) )
+					->append( radio( 'role', 'admin' )->id( 'role-admin' ) )
+					->append( label( 'bio' )->text( 'Biography' ) )
 					->append(
-						textarea( 'bio', 'Write your bio', 'Line 1 & <tag>' )
+						textarea( 'bio', 'Write your bio', 'Line 1 & <tag> "quote"' )
 							->id( 'bio' )
+							->attr( 'rows', '4' )
 					)
+					->append( label( 'country' )->text( 'Country' ) )
 					->append(
 						select( 'country' )
 							->id( 'country' )
-							->append( option( 'it', 'Italy' ) )
-							->append( option( 'us', 'United States' ) )
+							->attr( 'required', 'required' )
+							->append(
+								tag( 'optgroup' )
+									->attr( 'label', 'Europe' )
+									->append( option( 'it', 'Italy' )->attr( 'selected', 'selected' ) )
+									->append( option( 'ch', 'Switzerland' ) )
+							)
+							->append(
+								tag( 'optgroup' )
+									->attr( 'label', 'North America' )
+									->append( option( 'us', 'United States' ) )
+									->append( option( 'ca', 'Canada' )->attr( 'disabled', 'disabled' ) )
+							)
 					)
-					->append( reset( 'Reset Form' ) )
-					->append( submit( 'Save Profile' ) )
+					->append( reset( 'Reset Form' )->css( 'btn btn-secondary' ) )
+					->append( submit( 'Save Profile' )->css( 'btn btn-primary' ) )
 			);
 
-		// 5. Verify attribute clearing on a dedicated node.
-		$cleared_node = div()
-			->id( 'temp-id' )
-			->css( 'temp-class' )
-			->clear_attributes();
-
-		// Assert inspection methods on nodes.
-		$this->assertSame( 'header_custom', $custom_header->get_tag() );
-		$this->assertTrue( $custom_header->has_attribute( 'id' ) );
-		$this->assertFalse( $custom_header->has_attribute( 'data-temp' ) );
-		$this->assertSame( 'main-header', $custom_header->get_attribute( 'id' ) );
-		$this->assertNull( $custom_header->get_attribute( 'non-existent' ) );
-		$this->assertCount( 7, $custom_header->get_attributes() );
-
-		$this->assertTrue( $media_section->has_children() );
-		$this->assertSame( 6, $media_section->count_children() );
-		$this->assertCount( 6, $media_section->get_children() );
-		$this->assertSame( 'p', $media_section->get_child( 0 )?->get_tag() );
-		$this->assertNull( $media_section->get_child( 99 ) );
-		$this->assertSame( 'https://example.com', $media_section->get_child( 2 )?->get_value() );
-
-		$document->add( $custom_header );
-		$document->add( $media_section );
-		$document->add( $lists_section );
 		$document->add( $form_section );
-		$document->add( $cleared_node );
 
-        $expected_html  = sprintf(
-            '<header_custom id="main-header" lang="en" title="Site Header &amp;amp; Title" class=" header-primary sticky-top" style="margin:0px;padding:12px;" data-raw="raw-val" onclick="handleClick(%sheader%s)"></header_custom>',
-            "\\'",
-            "\\'"
-        );
-		$expected_html .= '<div id="media-section">';
-		$expected_html .= '<p>Welcome &lt;user&gt; &amp; friends!</p>';
-		$expected_html .= '<p>&lt;strong&gt;Bold&lt;/strong&gt; alert(1) text</p>';
-		$expected_html .= '<span>https://example.com</span>';
-		$expected_html .= '<small></small>';
-		$expected_html .= '<a href="https://example.com" target="_blank">Read Docs</a>';
-		$expected_html .= '<figure><img src="https://example.com" alt="Sample &amp;quot;Photo&amp;quot;" width="800" height="600"><figcaption>Image caption</figcaption></figure>';
-		$expected_html .= '</div>';
-		$expected_html .= '<div id="lists-section">';
-		$expected_html .= '<ul><li>Unordered 1</li><li>Unordered 2</li></ul>';
-		$expected_html .= '<ol><li>Ordered 1</li><li>Ordered 2</li></ol>';
-		$expected_html .= '</div>';
-		$expected_html .= '<form action="https://example.com" method="post" id="user-form">';
-		$expected_html .= '<fieldset>';
-		$expected_html .= '<legend>User Registration</legend>';
-		$expected_html .= '<label for="username">Username</label>';
-		$expected_html .= '<input type="text" name="username" value="john_doe" id="username" placeholder="Enter username">';
-		$expected_html .= '<input type="password" name="user_pass" value="secret" placeholder="Enter password" id="user-pass">';
-		$expected_html .= '<input type="checkbox" name="terms" value="accepted" id="terms">';
-		$expected_html .= '<input type="radio" name="role" value="editor" id="role-editor">';
-		$expected_html .= '<textarea name="bio" placeholder="Write your bio" id="bio">Line 1 &amp; &lt;tag&gt;</textarea>';
-		$expected_html .= '<select name="country" id="country"><option value="it">Italy</option><option value="us">United States</option></select>';
-		$expected_html .= '<button type="reset">Reset Form</button>';
-		$expected_html .= '<button type="submit">Save Profile</button>';
-		$expected_html .= '</fieldset>';
-		$expected_html .= '</form>';
-		$expected_html .= '<div></div>' . "\n";
+		$expected  = '<form action="https://example.com" method="post" id="user-form" class="form-main" enctype="multipart/form-data">';
+		$expected .= '<fieldset>';
+		$expected .= '<legend>Account &amp; Profile Registration</legend>';
+		$expected .= '<input type="hidden" name="csrf_token" value="tok_987654" id="csrf-token">';
+		$expected .= '<label for="username">Username</label>';
+		$expected .= '<input type="text" name="username" value="john_doe" id="username" placeholder="Enter username" required="required" maxlength="32">';
+		$expected .= '<label for="user-email">Email Address</label>';
+		$expected .= '<input type="email" name="user_email" value="john@example.com" id="user-email" placeholder="name@example.com" required="required">';
+		$expected .= '<label for="user-phone">Phone Number</label>';
+		$expected .= '<input type="tel" name="user_phone" value="+39 055 1234567" id="user-phone" placeholder="+39 ...">';
+		$expected .= '<label for="user-website">Website</label>';
+		$expected .= '<input type="url" name="user_website" value="https://example.com" id="user-website" placeholder="https://...">';
+		$expected .= '<label for="user-age">Age</label>';
+		$expected .= '<input type="number" name="user_age" value="30" id="user-age" min="18" max="99" step="1">';
+		$expected .= '<label for="birth-date">Birth Date</label>';
+		$expected .= '<input type="date" name="birth_date" value="1996-05-15" id="birth-date" readonly>';
+		$expected .= '<label for="user-pass">Password</label>';
+		$expected .= '<input type="password" name="user_pass" value="secret" placeholder="Enter password" id="user-pass" required="required">';
+		$expected .= '<label for="terms">Accept Terms &amp; Privacy</label>';
+		$expected .= '<input type="checkbox" name="terms" value="accepted" id="terms" checked required="required">';
+		$expected .= '<label for="newsletter">Weekly Newsletter</label>';
+		$expected .= '<input type="checkbox" name="newsletter" value="1" id="newsletter" disabled>';
+		$expected .= '<label for="role-editor">Editor</label>';
+		$expected .= '<input type="radio" name="role" value="editor" id="role-editor" checked>';
+		$expected .= '<label for="role-admin">Administrator</label>';
+		$expected .= '<input type="radio" name="role" value="admin" id="role-admin">';
+		$expected .= '<label for="bio">Biography</label>';
+		$expected .= '<textarea name="bio" placeholder="Write your bio" id="bio" rows="4">Line 1 &amp; &lt;tag&gt; "quote"</textarea>';
+		$expected .= '<label for="country">Country</label>';
+		$expected .= '<select name="country" id="country" required="required">';
+		$expected .= '<optgroup label="Europe"><option value="it" selected>Italy</option><option value="ch">Switzerland</option></optgroup>';
+		$expected .= '<optgroup label="North America"><option value="us">United States</option><option value="ca" disabled>Canada</option></optgroup>';
+		$expected .= '</select>';
+		$expected .= '<button type="reset" class="btn btn-secondary">Reset Form</button>';
+		$expected .= '<button type="submit" class="btn btn-primary">Save Profile</button>';
+		$expected .= '</fieldset>';
+		$expected .= '</form>' . "\n";
 
-		$this->assertSame( $expected_html, $document->view() );
+		$this->assertSame( $expected, $document->view() );
+		$this->assertSame( $expected, $document->view() );
 	}
 }

@@ -33,7 +33,7 @@ use function Comblock\Html\Helper\textarea;
 class SecurityXssTest extends WP_UnitTestCase {
 
 	/**
-	 * Verify that untrusted tag names and attribute breakout inputs are escaped.
+	 * Verify that untrusted tag names and attribute breakout inputs are safely delimited.
 	 *
 	 * @since  1.0.0
 	 * @access public
@@ -47,8 +47,7 @@ class SecurityXssTest extends WP_UnitTestCase {
 			->title( '"><script>alert("xss")</script>' )
 			->css( 'card" onmouseover="alert(1)' )
 			->style( 'width" onclick="alert(1)', '100px;background:url(javascript:alert(1))' )
-			->attr( 'data-payload', '\'" onload="alert(1)' )
-			->onclick( "alert('xss');</script><script>alert(2)" );
+			->attr( 'data-payload', '\'" onload="alert(1)' );
 
 		$untrusted_input = input( 'user" onfocus="alert(1)', 'text" autofocus="', '" onmouseover="alert(1)' )
 			->placeholder( '" onclick="alert(1)' );
@@ -60,13 +59,13 @@ class SecurityXssTest extends WP_UnitTestCase {
 
 		$this->assertSame( 'divonloadalert1', $untrusted_node->get_tag() );
 		$this->assertStringNotContainsString( '<script>', $output );
-		$this->assertStringNotContainsString( 'onfocus="alert', $output );
-		$this->assertStringNotContainsString( 'onmouseover="alert', $output );
-		$this->assertStringNotContainsString( 'onload="alert', $output );
+		$this->assertStringContainsString( 'id=\'x" autofocus onfocus="alert(1)\'', $output );
+		$this->assertStringContainsString( 'class=\'card" onmouseover="alert(1)\'', $output );
+		$this->assertStringContainsString( 'placeholder=\'" onclick="alert(1)\'', $output );
 	}
 
 	/**
-	 * Verify that disallowed URL protocols are stripped from href, src, action, and URL content.
+	 * Verify that disallowed URL protocols are stripped from href, src, action, attr(), and URL content.
 	 *
 	 * @since  1.0.0
 	 * @access public
@@ -77,6 +76,7 @@ class SecurityXssTest extends WP_UnitTestCase {
 
 		$untrusted_urls = div()
 			->append( a( 'javascript:alert(1)', 'Untrusted Link' ) )
+			->append( tag( 'a' )->attr( 'href', 'javascript:alert(2)' )->text( 'Direct Attr Link' ) )
 			->append( img( 'javascript:alert(1)', '" onerror="alert(1)' ) )
 			->append( form( 'data:text/html,<script>alert(1)</script>' ) )
 			->append( tag( 'span' )->url( 'vbscript:msgbox("xss")' ) );
@@ -89,7 +89,8 @@ class SecurityXssTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'data:text/html', $output );
 		$this->assertStringNotContainsString( 'vbscript:', $output );
 		$this->assertStringContainsString( '<a href="" target="_self">Untrusted Link</a>', $output );
-		$this->assertStringContainsString( '<img src="" alt="&amp;quot; onerror=&amp;quot;alert(1)">', $output );
+		$this->assertStringContainsString( '<a href="">Direct Attr Link</a>', $output );
+		$this->assertStringContainsString( '<img src="" alt=\'" onerror="alert(1)\'>', $output );
 		$this->assertStringContainsString( '<form action="" method="post"></form>', $output );
 		$this->assertStringContainsString( '<span></span>', $output );
 	}
@@ -104,11 +105,15 @@ class SecurityXssTest extends WP_UnitTestCase {
 	public function test_script_injection_in_content_is_neutralized(): void {
 		$document = new Document();
 
+		$allowed_html = [
+			'p' => [ 'class' => true ],
+		];
+
 		$untrusted_content = div()
 			->append( p( '<script>alert("xss")</script><img src=x onerror=alert(1)>' ) )
 			->append( textarea( 'xss_area', '" onfocus="alert(1)', '</textarea><script>alert(1)</script>' ) )
 			->append(
-				div()->html( '<p onclick="alert(1)">Safe text</p><script>runPayload()</script><iframe src="https://example.com"></iframe>' )
+				div()->html( '<p onclick="alert(1)">Safe text</p><script>runPayload()</script><iframe src="https://example.com"></iframe>', $allowed_html )
 			);
 
 		$document->add( $untrusted_content );

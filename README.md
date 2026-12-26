@@ -1,6 +1,6 @@
 # comblock/wp-html
 
-Comblock WP HTML is a Composer library for WordPress themes and plugins that provides a fluent, safe, and controlled API to write HTML markup, increasing developer productivity. Escaping is performed internally by leveraging WordPress core escaping functions and PHP's `DOMDocument` class to validate HTML markup during compilation.
+Comblock WP HTML is a Composer library for WordPress themes and plugins that provides a fluent, safe, and controlled API to write HTML markup, increasing developer productivity. Escaping is performed internally by leveraging WordPress core sanitization functions and PHP's `DOMDocument` class to validate HTML markup during compilation.
 
 Use this HTML builder to create page templates in your theme or implement admin pages in your plugins.
 
@@ -9,12 +9,13 @@ Use this HTML builder to create page templates in your theme or implement admin 
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage Examples](#usage-examples)
-- [Basic Syntax](#basic-syntax)
-- [Short Helper Syntax](#short-helper-syntax)
+  - [Basic Syntax](#basic-syntax)
+  - [Short Helper Syntax](#short-helper-syntax)
+  - [Optional HTML Sanitization](#optional-html-sanitization)
 - [Available Attributes](#available-attributes)
 - [Tag List](#tag-list)
-- [Helper Function Signatures](#helper-function-signatures)
-- [Namespace Imports](#namespace-imports)
+  - [Helper Function Signatures](#helper-function-signatures)
+  - [Namespace Imports](#namespace-imports)
 
 ## Requirements
 
@@ -136,11 +137,39 @@ $document->add(
 // Output the rendered document.
 echo $document->view();
 ```
-
 #### Output (Minified HTML)
 
 ```html
-<ul style="margin:10px;padding:10px;"><li><a href="/my/first/link.html" target="_self">My first link</a></li><li><a href="/my/second/link.html" target="_self">My second link</a></li><li><a href="/my/third/link.html" target="_self">My third link</a></li></ul><div id="my-gallery" class=" row"><img src="/my/gallery/image-1.jpg" alt="My image 1" class=" col-sm-3 img-fluid"><img src="/my/gallery/image-2.jpg" alt="My image 2" class=" col-sm-3 img-fluid"><img src="/my/gallery/image-3.jpg" alt="My image 3" class=" col-sm-3 img-fluid"></div>
+<ul style="margin:10px;padding:10px;"><li><a href="/my/first/link.html" target="_self">My first link</a></li><li><a href="/my/second/link.html" target="_self">My second link</a></li><li><a href="/my/third/link.html" target="_self">My third link</a></li></ul><div id="my-gallery" class="row"><img src="/my/gallery/image-1.jpg" alt="My image 1" class="col-sm-3 img-fluid"><img src="/my/gallery/image-2.jpg" alt="My image 2" class="col-sm-3 img-fluid"><img src="/my/gallery/image-3.jpg" alt="My image 3" class="col-sm-3 img-fluid"></div>
+```
+
+### Optional HTML Sanitization
+
+Pass an allowed HTML tags array to `view()` to filter the rendered output through WordPress `wp_kses()`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Comblock\Html\Document;
+use function Comblock\(\Html\Helper\div;\)
+use function Comblock\Html\Helper\p;
+
+$document = new Document();
+
+$document->add(
+	div()
+		->id( 'content' )
+		->append( p( 'Safe text content' ) )
+);
+
+$allowed_html = [
+	'div' => [ 'id' => true ],
+	'p'   => [],
+];
+
+echo document->view( allowed_html );
 ```
 
 ## Available Attributes
@@ -197,27 +226,27 @@ use Comblock\Html\Dom;
 
 function tag( string $tag ): Dom {}
 function a( string $href, string label, string target = '_self' ): Dom {}
+function checkbox( string name, string value = '' ): Dom {}
 function div(): Dom {}
-function p( string $text = '' ): Dom {}
-function img( string src, string alt = '' ): Dom {}
+function fieldset(): Dom {}
 function figcaption(): Dom {}
 function figure(): Dom {}
-function ul(): Dom {}
-function ol(): Dom {}
-function li(): Dom {}
 function form( string action, string method = 'post' ): Dom {}
-function fieldset(): Dom {}
-function legend(): Dom {}
-function label( string $for_id ): Dom {}
+function img( string src, string alt = '' ): Dom {}
 function input( string $name, string type, string value = '' ): Dom {}
-function checkbox( string name, string value = '' ): Dom {}
-function radio( string name, string value = '' ): Dom {}
-function password( string $name, string value = '', string placeholder = '' ): Dom {}
-function textarea( string $name, string placeholder, string content = '' ): Dom {}
-function select( string $name ): Dom {}
+function label( string $for_id ): Dom {}
+function legend(): Dom {}
+function li(): Dom {}
+function ol(): Dom {}
 function option( string value, string label ): Dom {}
+function p( string $text = '' ): Dom {}
+function password( string $name, string value = '', string placeholder = '' ): Dom {}
+function radio( string name, string value = '' ): Dom {}
 function reset( string $label ): Dom {}
+function select( string $name ): Dom {}
 function submit( string $label ): Dom {}
+function textarea( string $name, string placeholder, string content = '' ): Dom {}
+function ul(): Dom {}
 ```
 
 ### Namespace Imports
@@ -231,7 +260,7 @@ declare(strict_types=1);
 
 use function Comblock\Html\Helper\a;
 use function Comblock\Html\Helper\checkbox;
-use function Comblock\(\Html\Helper\div;\)
+use function Comblock\Html\Helper\div;
 use function Comblock\Html\Helper\fieldset;
 use function Comblock\Html\Helper\figcaption;
 use function Comblock\Html\Helper\figure;

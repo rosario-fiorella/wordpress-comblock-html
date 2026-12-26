@@ -14,14 +14,14 @@ namespace Comblock\Html\Traits;
 /**
  * Trait ContentTrait.
  *
- * Provides fluent methods to escape and sanitize different types of HTML content.
+ * Provides fluent methods to store and sanitize different types of HTML content.
  *
  * @since 1.0.0
  */
 trait ContentTrait {
 
 	/**
-	 * Holds the escaped content value.
+	 * Holds the content value.
 	 *
 	 * @since  1.0.0
 	 * @access public
@@ -30,57 +30,58 @@ trait ContentTrait {
 	public private(set) string $value = '';
 
 	/**
-	 * Set escaped text content.
+	 * Set plain text content.
 	 *
 	 * @since  1.0.0
 	 * @access public
-	 * @param  string $text The text to be escaped and set.
+	 * @param  string $text The plain text content to set.
 	 * @return self For method chaining.
 	 */
 	public function text( string $text ): self {
-		$this->value = esc_html( $text );
+		$this->value = $text;
 
 		return $this;
 	}
 
 	/**
-	 * Set escaped textarea content.
+	 * Set textarea content.
 	 *
 	 * @since  1.0.0
 	 * @access public
-	 * @param  string $textarea The textarea content to be escaped and set.
+	 * @param  string $textarea The textarea content to set.
 	 * @return self For method chaining.
 	 */
 	public function textarea( string $textarea ): self {
-		$this->value = esc_textarea( $textarea );
+		$this->value = $textarea;
 
 		return $this;
 	}
 
 	/**
-	 * Set sanitized HTML content using WordPress allowed post tags.
+	 * Set HTML content with optional allowed HTML tags sanitization.
 	 *
 	 * @since  1.0.0
 	 * @access public
-	 * @param  string $html The HTML content to be sanitized and set.
+	 * @param  string                             $html         The HTML content to set.
+	 * @param  array<string, array<string, bool>> $allowed_html Optional. Allowed HTML tags and attributes. Default empty array.
 	 * @return self For method chaining.
 	 */
-	public function html( string $html ): self {
-		$this->value = wp_kses_post( $html );
+	public function html( string $html, array $allowed_html = [] ): self {
+		$this->value = ! empty( $allowed_html ) ? wp_kses( $html, $allowed_html ) : $html;
 
 		return $this;
 	}
 
 	/**
-	 * Set sanitized and escaped URL content.
+	 * Set sanitized URL content.
 	 *
 	 * @since  1.0.0
 	 * @access public
-	 * @param  string $url The URL to be sanitized, escaped, and set.
+	 * @param  string $url The URL to sanitize and set.
 	 * @return self For method chaining.
 	 */
 	public function url( string $url ): self {
-		$this->value = esc_url( $url );
+		$this->value = esc_url_raw( $url );
 
 		return $this;
 	}

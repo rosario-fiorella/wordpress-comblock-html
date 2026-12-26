@@ -12,19 +12,18 @@ namespace Comblock\Html;
 
 use ArrayObject;
 use DOMDocument;
-use DOMElement;
 
 /**
  * Class Document.
  *
- * Builds and renders a complete DOMDocument from Dom node trees.
+ * Collects Dom node trees and delegates HTML rendering to View.
  *
  * @since 1.0.0
  */
 class Document {
 
 	/**
-	 * The DOMDocument representing the entire HTML document.
+	 * The DOMDocument representing the rendered HTML document.
 	 *
 	 * @since  1.0.0
 	 * @access public
@@ -65,61 +64,30 @@ class Document {
 	}
 
 	/**
-	 * Generate the HTML output by processing the node structure and returning the markup.
+	 * Retrieve all Dom nodes currently registered in the schema.
 	 *
 	 * @since  1.0.0
 	 * @access public
-	 * @return string The generated HTML markup.
+	 * @return Dom[] Array of registered Dom nodes.
 	 */
-	public function view(): string {
-		$this->process( $this->schema->getArrayCopy() );
-
-		$html = $this->dom->saveHTML();
-
-		return false !== $html ? $html : '';
+	public function get_schema(): array {
+		return $this->schema->getArrayCopy();
 	}
 
 	/**
-	 * Recursively build DOM nodes from the Dom node structure.
+	 * Generate the HTML output by rendering the node structure.
 	 *
 	 * @since  1.0.0
-	 * @access protected
-	 * @param  Dom[]           $scheme Optional. Array of nodes to process. Default empty array.
-	 * @param  DOMElement|null $parent Optional. The parent DOM node where children will be appended. If null, appends to the root. Default null.
-	 * @return void
+	 * @access public
+	 * @param  array<string, array<string, bool>> $allowed_html Optional. Allowed HTML tags and attributes for wp_kses(). Default empty array.
+	 * @return string The generated HTML markup.
 	 */
-	protected function process( array $scheme = [], ?DOMElement $parent = null ): void {
-		foreach ( $scheme as $node ) {
-			/**
-			 * Newly created DOM node.
-			 *
-			 * @var DOMElement $element
-			 */
-			$element = $this->dom->createElement( $node->get_tag(), $node->get_value() );
+	public function view( array $allowed_html = [] ): string {
+		$view      = new View();
+		$output    = $view->render( $this->get_schema(), $allowed_html );
+		$this->dom = $view->dom;
 
-			foreach ( $node->get_attributes() as $name => $value ) {
-				$element->setAttribute( $name, $value );
-			}
-
-			if ( null !== $parent ) {
-				/**
-				 * Newly appended child node.
-				 *
-				 * @var DOMElement $child
-				 */
-				$child = $parent->appendChild( $element );
-			} else {
-				/**
-				 * Newly appended root node.
-				 *
-				 * @var DOMElement $child
-				 */
-				$child = $this->dom->appendChild( $element );
-			}
-
-			if ( $node->has_children() ) {
-				$this->process( $node->get_children(), $child );
-			}
-		}
+		return $output;
 	}
 }
+

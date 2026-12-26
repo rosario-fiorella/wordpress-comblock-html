@@ -3,7 +3,7 @@
  * Trait for managing HTML element attributes.
  *
  * This trait provides methods for handling HTML attributes in a secure way,
- * with proper escaping and validation. It includes methods for common HTML
+ * with proper sanitization and validation. It includes methods for common HTML
  * attributes and general attribute manipulation.
  *
  * @package    Comblock\Html
@@ -18,7 +18,7 @@ namespace Comblock\Html\Traits;
 /**
  * Trait AttributeTrait.
  *
- * Provides fluent methods to manage and escape HTML element attributes.
+ * Provides fluent methods to manage HTML element attributes.
  *
  * @since 1.0.0
  */
@@ -40,11 +40,25 @@ trait AttributeTrait {
 	 * @access public
 	 * @param  string $name   The attribute name.
 	 * @param  string $value  The attribute value.
-	 * @param  bool   $escape Optional. Whether to escape the value. Default true.
+	 * @param  bool   $escape Optional. Whether to validate UTF-8 encoding on the value. Default true.
 	 * @return self For method chaining.
 	 */
 	public function attr( string $name, string $value, bool $escape = true ): self {
-		$this->attributes[ esc_attr( $name ) ] = $escape ? esc_attr( $value ) : $value;
+		$sanitized_name = sanitize_key( $name );
+
+		if ( '' === $sanitized_name ) {
+			return $this;
+		}
+
+		$url_attributes = [ 'action', 'cite', 'formaction', 'href', 'poster', 'src' ];
+
+		if ( in_array( $sanitized_name, $url_attributes, true ) ) {
+			$this->attributes[ $sanitized_name ] = esc_url_raw( $value );
+
+			return $this;
+		}
+
+		$this->attributes[ $sanitized_name ] = $escape ? wp_check_invalid_utf8( $value ) : $value;
 
 		return $this;
 	}
@@ -56,13 +70,16 @@ trait AttributeTrait {
 	 * @access public
 	 * @param  string $name   The attribute name.
 	 * @param  string $value  The value to concatenate.
-	 * @param  bool   $escape Optional. Whether to escape the value. Default true.
+	 * @param  bool   $escape Optional. Whether to validate UTF-8 encoding on the value. Default true.
 	 * @return self For method chaining.
 	 */
 	public function concat( string $name, string $value, bool $escape = true ): self {
-		$name = esc_attr( $name );
+		$sanitized_name = sanitize_key( $name );
 
-		$this->attributes[ $name ] = ( $this->attributes[ $name ] ?? '' ) . ( $escape ? esc_attr( $value ) : $value );
+		if ( '' !== $sanitized_name ) {
+			$clean_value                         = $escape ? wp_check_invalid_utf8( $value ) : $value;
+			$this->attributes[ $sanitized_name ] = ( $this->attributes[ $sanitized_name ] ?? '' ) . $clean_value;
+		}
 
 		return $this;
 	}
@@ -87,7 +104,7 @@ trait AttributeTrait {
 	 * @return string|null The attribute value, or null if not set.
 	 */
 	public function get_attribute( string $name ): ?string {
-		return $this->attributes[ esc_attr( $name ) ] ?? null;
+		return $this->attributes[ sanitize_key( $name ) ] ?? null;
 	}
 
 	/**
@@ -99,7 +116,7 @@ trait AttributeTrait {
 	 * @return bool True if the attribute exists, false otherwise.
 	 */
 	public function has_attribute( string $name ): bool {
-		return isset( $this->attributes[ esc_attr( $name ) ] );
+		return isset( $this->attributes[ sanitize_key( $name ) ] );
 	}
 
 	/**
@@ -111,7 +128,7 @@ trait AttributeTrait {
 	 * @return self For method chaining.
 	 */
 	public function remove_attribute( string $name ): self {
-		unset( $this->attributes[ esc_attr( $name ) ] );
+		unset( $this->attributes[ sanitize_key( $name ) ] );
 
 		return $this;
 	}
@@ -138,7 +155,7 @@ trait AttributeTrait {
 	 * @return self For method chaining.
 	 */
 	public function action( string $action ): self {
-		return $this->attr( __FUNCTION__, esc_url( $action ), false );
+		return $this->attr( __FUNCTION__, $action );
 	}
 
 	/**
@@ -162,7 +179,16 @@ trait AttributeTrait {
 	 * @return self For method chaining.
 	 */
 	public function css( string $css ): self {
-		return $this->concat( 'class', ' ' . $css );
+		$clean_css = trim( $css );
+
+		if ( '' === $clean_css ) {
+			return $this;
+		}
+
+		$existing = $this->attributes['class'] ?? '';
+		$combined = '' === $existing ? $clean_css : $existing . ' ' . $clean_css;
+
+		return $this->attr( 'class', $combined );
 	}
 
 	/**
@@ -186,7 +212,7 @@ trait AttributeTrait {
 	 * @return self For method chaining.
 	 */
 	public function height( int $height ): self {
-		return $this->attr( __FUNCTION__, (string) $height );
+		return $this->attr( __FUNCTION__, (string) $height, false );
 	}
 
 	/**
@@ -198,7 +224,7 @@ trait AttributeTrait {
 	 * @return self For method chaining.
 	 */
 	public function href( string $href ): self {
-		return $this->attr( __FUNCTION__, esc_url( $href ), false );
+		return $this->attr( __FUNCTION__, $href );
 	}
 
 	/**
@@ -246,7 +272,7 @@ trait AttributeTrait {
 	 * @return self For method chaining.
 	 */
 	public function onclick( string $js ): self {
-		return $this->attr( __FUNCTION__, esc_js( $js ), false );
+		return $this->attr( __FUNCTION__, $js, false );
 	}
 
 	/**
@@ -270,7 +296,7 @@ trait AttributeTrait {
 	 * @return self For method chaining.
 	 */
 	public function src( string $src ): self {
-		return $this->attr( __FUNCTION__, esc_url( $src ), false );
+		return $this->attr( __FUNCTION__, $src );
 	}
 
 	/**
@@ -283,7 +309,14 @@ trait AttributeTrait {
 	 * @return self For method chaining.
 	 */
 	public function style( string $property, string $value ): self {
-		return $this->concat( __FUNCTION__, sprintf( '%s:%s;', esc_attr( $property ), esc_attr( $value ) ), false );
+		$clean_property = sanitize_key( $property );
+		$clean_value    = trim( $value );
+
+		if ( '' === $clean_property || '' === $clean_value ) {
+			return $this;
+		}
+
+		return $this->concat( __FUNCTION__, sprintf( '%s:%s;', $clean_property, $clean_value ) );
 	}
 
 	/**
@@ -343,6 +376,6 @@ trait AttributeTrait {
 	 * @return self For method chaining.
 	 */
 	public function width( int $width ): self {
-		return $this->attr( __FUNCTION__, (string) $width );
+		return $this->attr( __FUNCTION__, (string) $width, false );
 	}
 }
